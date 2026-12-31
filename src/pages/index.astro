@@ -170,7 +170,9 @@ const members = [
 			const ripple = target?.querySelector<HTMLElement>('.target-ripple');
 			if (target && ripple) {
 				let rippleAnimation: Animation | undefined;
+				let openingRippleTimer: number | undefined;
 				const playRipple = () => {
+					window.clearTimeout(openingRippleTimer);
 					rippleAnimation?.cancel();
 					const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 					rippleAnimation = ripple.animate(reduceMotion
@@ -178,6 +180,11 @@ const members = [
 						: [{ transform: 'scale(.15)', opacity: .8 }, { transform: 'scale(1.45)', opacity: 0 }],
 						{ duration: reduceMotion ? 240 : 1050, easing: 'cubic-bezier(.15,.65,.3,1)' });
 				};
+				// Demonstrate the interaction once on opening; a quick tap replaces this cue.
+				openingRippleTimer = window.setTimeout(() => {
+					const rect = target.getBoundingClientRect();
+					if (!document.hidden && rect.bottom > 0 && rect.top < window.innerHeight) playRipple();
+				}, 450);
 				target.addEventListener('click', playRipple);
 				// The title sits above the rings: respond to taps over that area too, without intercepting links or text selection.
 				target.closest('.hero')?.addEventListener('click', (event) => {
@@ -258,9 +265,8 @@ const members = [
 	.hero-foot>p{font-family:'Instrument Serif',serif;font-size:29px;line-height:.92;margin:0}
 	.arrow-link{display:flex;align-items:center;gap:50px;border-bottom:1px solid currentColor;padding:0 0 12px;width:240px;justify-content:space-between;text-transform:uppercase;font-size:10px;letter-spacing:.14em}.arrow-link svg{flex:none}
 	.target{width:min(31vw,470px);aspect-ratio:1;border-radius:50%;position:absolute;right:8.5%;top:16%;border:1px solid rgba(242,238,226,.28);display:grid;place-items:center;background:transparent;padding:0;margin:0;color:inherit;cursor:pointer;z-index:1;transition:border-color .25s ease}.target:hover,.target:focus-visible{border-color:rgba(242,238,226,.6)}.target:focus-visible{outline:2px solid currentColor;outline-offset:5px}
-	.target i{position:absolute;border:1px solid rgba(242,238,226,.28);border-radius:50%;pointer-events:none;animation:breathe 4.2s ease-in-out 1}.target i:nth-child(1){inset:14%}.target i:nth-child(2){inset:29%}.target i:nth-child(3){inset:43%}.target b{width:8px;height:8px;border-radius:50%;background:var(--cream);pointer-events:none}
+	.target i{position:absolute;border:1px solid rgba(242,238,226,.28);border-radius:50%;pointer-events:none}.target i:nth-child(1){inset:14%}.target i:nth-child(2){inset:29%}.target i:nth-child(3){inset:43%}.target b{width:8px;height:8px;border-radius:50%;background:var(--cream);pointer-events:none}
 	.target-ripple{position:absolute;inset:0;border:1px solid currentColor;border-radius:50%;pointer-events:none;opacity:0}
-	@keyframes breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.045);opacity:.62}}
 	.section-grid{display:grid;grid-template-columns:1fr 3fr;gap:30px}
 	.kicker{font-size:10px;text-transform:uppercase;letter-spacing:.14em;margin:0;display:flex;gap:22px}.kicker span{color:var(--quiet)}
 	.manifesto{padding:150px 0 75px}
@@ -278,5 +284,5 @@ const members = [
 	footer{border-top:1px solid var(--ink);padding:28px 0 44px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;font-size:9px;text-transform:uppercase;letter-spacing:.11em}footer p{margin:0}footer p:nth-child(2){text-align:center}footer p:last-child{text-align:right}
 	@media(max-width:900px){.wrap{width:min(100% - 36px,1440px)}.site-header{height:80px;grid-template-columns:auto minmax(0,1fr)}.site-header nav{display:flex;justify-self:end;gap:clamp(8px,3vw,24px);letter-spacing:.06em}.site-header nav a{display:flex;align-items:center;min-height:44px}.site-header nav a::after{bottom:8px}.site-header .location{display:none}.hero-inner{padding-top:115px}.hero h1{font-size:30vw;margin-top:31vh}.target{width:55vw;right:4%;top:22%}.section-grid{grid-template-columns:1fr}.manifesto{padding:95px 0 50px}.manifesto .kicker{margin-bottom:55px}.columns{padding-left:0;margin-top:55px}.rehearsal{padding-top:50px}.rehearsal-head{grid-template-columns:1fr;margin-bottom:55px}.rehearsal-head h2{margin-top:50px}.players{padding:95px 0 50px}.players-head{grid-template-columns:1fr}.players-head h2{margin:50px 0 30px}.chair-grid{grid-template-columns:1fr 1fr;gap:50px 16px}.contact{padding:50px 0 95px}.contact-grid{grid-template-columns:1fr;gap:70px;margin-top:55px}}
 	@media(max-width:560px){.hero h1{font-size:29vw;margin-top:36vh}.hero-foot>p{font-size:23px}.arrow-link{width:170px;gap:15px}.target{top:25%;width:68vw}.columns{grid-template-columns:1fr;gap:30px}.rehearsal-grid{grid-template-columns:1fr;gap:45px}.rehearsal img{height:auto;aspect-ratio:auto;object-fit:contain;object-position:center}.chair-grid{grid-template-columns:1fr}.chair-portrait{aspect-ratio:1}footer{grid-template-columns:1fr;gap:18px}footer p:nth-child(2),footer p:last-child{text-align:left}}
-	@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.target i{animation:none}.target{transition:none}}
+	@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.target{transition:none}}
 </style>
