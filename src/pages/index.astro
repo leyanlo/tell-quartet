@@ -76,6 +76,11 @@ const members = [
 
 		<main id="top">
 			<section class="hero" aria-labelledby="hero-title">
+				<svg class="hero-strings" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+					<path d="M250 0 V1000" />
+					<path d="M500 0 V1000" />
+					<path d="M750 0 V1000" />
+				</svg>
 				<div class="hero-inner wrap">
 					<div class="hero-meta"><span>String Quartet</span><span>Bay Area · Est. 2025</span></div>
 					<h1 id="hero-title">TELL<span class="dot">.</span></h1>
@@ -163,10 +168,58 @@ const members = [
 		<script>
 			const target = document.querySelector<HTMLButtonElement>('.target');
 			const ripple = target?.querySelector<HTMLElement>('.target-ripple');
-			if (target && ripple) {
+			const hero = target?.closest<HTMLElement>('.hero');
+			if (target && ripple && hero) {
+				const strings = Array.from(hero.querySelectorAll<SVGPathElement>('.hero-strings path'));
+				let pluckFrame: number | undefined;
+				let activeString: SVGPathElement | undefined;
+				let activeX = 0;
+				const resetPluck = () => {
+					if (pluckFrame !== undefined) window.cancelAnimationFrame(pluckFrame);
+					pluckFrame = undefined;
+					if (activeString) {
+						activeString.setAttribute('d', `M${activeX} 0 V1000`);
+						activeString.removeAttribute('stroke-opacity');
+						activeString = undefined;
+					}
+				};
+				const pluckString = (event: MouseEvent) => {
+					resetPluck();
+					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+					const rect = hero.getBoundingClientRect();
+					const targetRect = target.getBoundingClientRect();
+					const keyboard = event.detail === 0;
+					const clientX = keyboard ? targetRect.left + targetRect.width / 2 : event.clientX;
+					const clientY = keyboard ? targetRect.top + targetRect.height / 2 : event.clientY;
+					const x = (clientX - rect.left) / rect.width * 1000;
+					const y = Math.max(150, Math.min(850, (clientY - rect.top) / rect.height * 1000));
+					const index = Math.max(0, Math.min(strings.length - 1, Math.round(x / 250) - 1));
+					const string = strings[index];
+					if (!string) return;
+					const stringX = (index + 1) * 250;
+					const direction = x < stringX ? -1 : 1;
+					const amplitude = 24 * 1000 / rect.width * direction;
+					activeString = string;
+					activeX = stringX;
+					const start = performance.now();
+					const frame = (now: number) => {
+						const t = Math.max(0, (now - start) / 1000);
+						if (t >= .85 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+							resetPluck();
+							return;
+						}
+						// A damped sideways vibration: both ends stay anchored.
+						const decay = Math.exp(-6 * t);
+						const bend = stringX + amplitude * decay * Math.sin(2 * Math.PI * 3.4 * t);
+						string.setAttribute('d', `M${stringX} 0 C${stringX} ${y * .3} ${bend} ${y * .65} ${bend} ${y} C${bend} ${y + (1000 - y) * .35} ${stringX} ${y + (1000 - y) * .7} ${stringX} 1000`);
+						string.setAttribute('stroke-opacity', String(.15 + .3 * decay));
+						pluckFrame = window.requestAnimationFrame(frame);
+					};
+					pluckFrame = window.requestAnimationFrame(frame);
+				};
 				let rippleAnimation: Animation | undefined;
 				let openingRippleTimer: number | undefined;
-				const playRipple = () => {
+				const playRipple = (event?: MouseEvent) => {
 					window.clearTimeout(openingRippleTimer);
 					rippleAnimation?.cancel();
 					const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -174,6 +227,7 @@ const members = [
 						? [{ opacity: .65 }, { opacity: 0 }]
 						: [{ transform: 'scale(.15)', opacity: .8 }, { transform: 'scale(1.45)', opacity: 0 }],
 						{ duration: reduceMotion ? 240 : 1050, easing: 'cubic-bezier(.15,.65,.3,1)' });
+					if (event) pluckString(event);
 				};
 				// Demonstrate the interaction once on opening; a quick tap replaces this cue.
 				openingRippleTimer = window.setTimeout(() => {
@@ -182,12 +236,12 @@ const members = [
 				}, 450);
 				target.addEventListener('click', playRipple);
 				// The title sits above the rings: respond to taps over that area too, without intercepting links or text selection.
-				target.closest('.hero')?.addEventListener('click', (event) => {
+				hero.addEventListener('click', (event) => {
 					if (!(event instanceof MouseEvent) || !(event.target instanceof Element) || event.target.closest('a, button') || window.getSelection()?.isCollapsed === false) return;
 					const rect = target.getBoundingClientRect();
 					const x = (event.clientX - rect.left) / rect.width - .5;
 					const y = (event.clientY - rect.top) / rect.height - .5;
-					if (x * x + y * y <= .25) playRipple();
+					if (x * x + y * y <= .25) playRipple(event);
 				});
 			}
 
@@ -251,7 +305,7 @@ const members = [
 	nav a{position:relative}nav a::after{content:"";position:absolute;height:1px;background:currentColor;left:0;right:100%;bottom:-4px;transition:.25s}nav a:hover::after{right:0}
 	.location{justify-self:end;font-size:10px;line-height:1.25;text-align:right;text-transform:uppercase;letter-spacing:.12em}
 	.hero{height:max(720px,100svh);background:var(--red);color:var(--cream);position:relative;overflow:hidden}
-	.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - 1px),rgba(242,238,226,.15) 25%,transparent calc(25% + 1px),transparent calc(50% - 1px),rgba(242,238,226,.15) 50%,transparent calc(50% + 1px),transparent calc(75% - 1px),rgba(242,238,226,.15) 75%,transparent calc(75% + 1px))}
+	.hero-strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--cream);stroke-width:1px;stroke-opacity:.15}.hero-strings path{vector-effect:non-scaling-stroke}
 	.hero-inner{height:100%;position:relative;padding:145px 0 55px}
 	.hero-meta{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:.18em;position:relative;z-index:2}
 	.hero h1{font-size:clamp(150px,27vw,430px);line-height:.68;letter-spacing:-.095em;margin:23vh 0 0 -18px;font-weight:600;position:relative;z-index:2}
