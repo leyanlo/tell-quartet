@@ -84,7 +84,14 @@ const members = [
 				</svg>
 				<div class="hero-inner wrap">
 					<div class="hero-meta"><span>String Quartet</span><span>Bay Area · Est. 2025</span></div>
-					<h1 id="hero-title">TELL<span class="dot">.</span></h1>
+					<h1 id="hero-title" aria-label="TELL.">
+						<svg viewBox="0 0 710 245" fill="currentColor" aria-hidden="true" focusable="false">
+							<path d="M0 0H190V38H115V245H73V38H0Z
+								M188 0H348V38H230V103H334V141H230V207H348V245H188Z
+								M346 0H388V207H503V0H545V207H659V245H346Z" />
+							<circle cx="691" cy="226" r="19" />
+						</svg>
+					</h1>
 					<div class="hero-foot">
 						<p>Four voices.<br />One story.</p>
 						<a href="#players" class="arrow-link"><span>Meet the quartet</span><ArrowDown aria-hidden="true" size={18} stroke-width={1.5} /></a>
@@ -309,8 +316,8 @@ const members = [
 	.hero-strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--cream);stroke-width:1px;stroke-opacity:.15}.hero-strings path{vector-effect:non-scaling-stroke}
 	.hero-inner{height:100%;position:relative;padding:145px 0 55px}
 	.hero-meta{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:.18em;position:relative;z-index:2}
-	.hero h1{font-size:clamp(150px,27vw,430px);line-height:.68;letter-spacing:-.095em;margin:23vh 0 0 -18px;font-weight:600;position:relative;z-index:2}
-	.dot{font-family:'Instrument Serif',serif;font-weight:400}
+	.hero h1{font-size:clamp(150px,27vw,430px);width:2.115em;margin:23vh 0 0 calc(.025em - 18px);position:relative;z-index:2}
+	.hero h1 svg{display:block;width:100%;height:auto}
 	.hero-foot{position:absolute;bottom:54px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 5px;z-index:2}
 	.hero-foot>p{font-family:'Instrument Serif',serif;font-size:29px;line-height:.92;margin:0}
 	.arrow-link{display:flex;align-items:center;gap:50px;border-bottom:1px solid currentColor;padding:0 0 12px;width:240px;justify-content:space-between;text-transform:uppercase;font-size:10px;letter-spacing:.14em}.arrow-link svg{flex:none}
